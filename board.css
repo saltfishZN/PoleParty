@@ -1,0 +1,187 @@
+.world.sakura{background-image:url(assets/grid/sakura.png)}
+.world.marina{background-image:url(assets/grid/marina.png)}
+.world{--size:min(7.5cqw,9.8cqh);--depth:clamp(2px,.55cqw,6px)}
+#ring .edge{stroke:#151e2d;stroke-width:64}
+#ring .rim{stroke:#fff8ea;stroke-width:61}
+#ring .kerbs{stroke:#e93a33;stroke-width:61;stroke-dasharray:13 13}
+#ring .rail{stroke:#242833;stroke-width:49}
+#ring .road{stroke:#434c5b;stroke-width:43}
+#ring .dash{stroke:#fffff8;stroke-width:3.2;stroke-dasharray:9 9}
+.guide{stroke:#ffdf4e;stroke-width:13;stroke-dasharray:0 9999;filter:drop-shadow(0 0 3px #fa7800)}
+.model{display:inline-block;flex-shrink:0;width:32px;aspect-ratio:1;background:url(assets/grid/tokens.png) 0 0 / 300% 200% no-repeat}
+.model.lab{background-position:50% 0}
+.model.chance{background-position:100% 0}
+.model.boost{background-position:0 100%}
+.model.cup{background-position:50% 100%}
+.model.die{background-position:100% 100%}
+.tile:not(.start){width:var(--size);border:clamp(1px,.27cqw,4px) solid white;background:linear-gradient(#ffffffd9,#ffffff28 75%),var(--t);box-shadow:inset 0 0 0 2px var(--t),0 var(--depth) 0 var(--b),0 calc(1.2 * var(--depth)) 0 1px white,0 8px 9px #00133199}
+.tile .model{width:96%;position:absolute;top:-1%;filter:drop-shadow(0 2px 1px #14263c55);transition:translate .22s}
+.tile:hover .model{translate:0 -6%}
+.tile.start{width:min(9.3cqw,12.3cqh);border-radius:20%;box-shadow:0 var(--depth) 0 #a6b4c9,0 calc(1.3 * var(--depth)) 0 #49586c,0 9px 8px #07102e88}
+.tile.start{background-size:25% 25%}
+.tile.start strong{font-size:16px;line-height:1.25}
+#pawn{width:min(9.2cqw,12.8cqh);translate:-50% -64%;transition:left .14s linear,top .14s linear}
+#pawn.leftward img{scale:-1 1}
+#pawn img{animation:idle 1.8s ease-in-out infinite alternate}
+#pawn.driving img{animation:bump .26s linear infinite}
+#pawn b{bottom:102%;border-radius:9px}
+#pawn.upper b{top:105%}
+@keyframes bump{50%{translate:0 -10%}}
+@keyframes idle{to{translate:0 -3%}}
+.tile.onPath{filter:brightness(1.09)}
+.tile.targeted{outline:4px solid #fff262;box-shadow:0 0 0 7px #f88613,0 3px 20px 9px #ffcf27;z-index:2}
+.season,.legend,.expand{background:#101a2cf2;border:1px solid #ffffff55;box-shadow:0 3px 0 #12192c80,0 3px 14px #0002}
+.season{padding:0 12px 0 5px;height:39px;gap:9px}
+.season .model{width:38px}
+.expand{height:39px;gap:2px;padding:0 3px}
+.expand .place{width:auto;white-space:nowrap;height:80%;padding:0 8px;font-size:13px;gap:6px;border-right:1px solid #ffffff40}
+.legend{padding:2px 20px;gap:16px}
+.legend .model{width:33px;height:33px;border:none;background-color:transparent;border-radius:0;display:inline-block}
+.legend button{gap:3px}
+.roll .model{width:46px;filter:drop-shadow(0 2px 1px #831c18);rotate:-8deg}
+.roll{padding:4px 12px}
+#dieStage:not([hidden]){position:absolute;inset:0;z-index:6;display:grid;justify-items:center;align-content:center;background:#09112266;backdrop-filter:blur(2px);color:white}
+#dieStage .toss{display:grid;place-items:center;height:min(32cqh,26cqw);aspect-ratio:1;filter:drop-shadow(0 12px 10px #26060577)}
+.toss canvas{width:100%;height:100%}
+#dieStage strong{background:#111b2f;padding:7px 23px;border-radius:8px;font-size:21px;box-shadow:0 3px 0 #ffffff77}
+.backdrops{display:grid;gap:9px}
+.backdrops button{padding:6px 12px 6px 6px;justify-content:start;border-radius:8px;border:2px solid var(--line)}
+.backdrops button:first-child{padding:12px}
+.backdrops button.chosen{border-color:var(--red);background:#fff0ef}
+.backdrops button img{width:43%;aspect-ratio:2.45;object-fit:cover;border-radius:5px}
+.backdrops b{margin-right:auto}
+@media(min-width:961px) and (max-height:970px){
+  [data-phase=board] #panel{gap:9px;padding:12px 16px}
+  [data-phase=board] #panel .wallet{padding:5px 0 9px}
+  [data-phase=board] #panel .destination{margin-top:6px;min-height:56px;padding:4px 10px}
+  [data-phase=board] #panel .destination .track{width:50px;height:50px}
+  [data-phase=board] .racer{margin-top:7px;height:72px}
+  [data-phase=board] .racer .head{max-width:72px}
+  .rollnote{margin-bottom:8px}
+  .legend{bottom:10px}
+}
+@media(max-width:960px){
+  .roll .model{width:32px}
+  .season,.expand{height:32px}
+  .season .model,.legend .model{width:27px;height:27px}
+}
+@container(max-width:740px){
+  .world .tile.start strong{font-size:12px}
+}
+@media(max-width:600px){
+  .world{--size:8.35cqw}
+  .tile.start{width:10.75cqw}
+  .world .tile.start strong{font-size:9px}
+  .world .tile.targeted{outline-width:2px;box-shadow:0 0 0 4px #f88613,0 2px 10px 3px #ffcf27}
+  #pawn{width:10.7cqw}
+  #pawn b{font-size:10px}
+  .season,.expand{height:26px;gap:1px;border-radius:6px}
+  .expand{padding:0}
+  .expand .place{font-size:10px;gap:2px;padding:0 5px}
+  .expand svg{width:12px}
+  .season .model{width:22px;height:22px}
+  .season div,.season small{font-size:10px}.season b{font-size:12px;border:0;padding-left:5px}
+  .legend{gap:6px;padding:1px 8px}
+  .legend .model{width:21px;height:21px}
+  .legend button{font-size:11px;gap:2px}
+  .roll{padding:3px 4px;font-size:15px}
+  .roll .model{width:28px}
+}
+@media(prefers-reduced-motion:reduce){
+  #pawn,.tile,.tile .model{transition:none}
+  #pawn img{animation:none}
+}
+.passport{display:flex;width:100%;padding:5px 8px;gap:7px;border-radius:6px;background:#f6f5ff;font-size:13px;color:#4d4579}
+.passport strong{margin-right:auto}
+.passport b{font-size:14px}
+.passport span{display:flex;place-content:center;width:28px;height:28px;border-radius:50%;background:white;border:1px dashed #b9b6d3}
+.passport span .model{width:25px;height:25px}
+.passport .inked{border:1px solid #8c81e8;background:#ebe9ff}
+.passport span:not(.inked) .model,.stampBook div:not(.inked) .model{filter:grayscale(1);opacity:.46}
+.stampBook{display:flex;align-items:center;justify-content:space-around;gap:8px}
+.stampBook div{display:grid;justify-items:center;gap:5px}
+.stampBook .model{width:56px}
+.stampBook .inked small{color:#00835e}
+[data-phase=board] #panel .passport{flex:none}
+[data-phase=board] #panel .wallet{padding-top:6px}
+@media(min-width:961px) and (max-height:740px){
+  [data-phase=board] #panel{gap:7px}
+  [data-phase=board] #panel .racer{height:64px}
+  [data-phase=board] #panel .racer .head{max-width:64px}
+  [data-phase=board] #panel .roll{min-height:46px}
+  [data-phase=board] #panel .roll .model{width:38px}
+}
+
+@media(min-width:961px) and (min-height:851px) and (max-height:970px){
+  [data-phase=board] #panel{gap:11px;padding:15px 18px}
+  [data-phase=board] #panel .racer{height:85px}
+  [data-phase=board] #panel .racer .head{max-width:85px}
+}
+@media(min-width:961px) and (min-height:971px){
+  [data-phase=board] #panel .racer{height:min(10vh,124px)}
+  [data-phase=board] #panel .racer .head{max-width:min(10vh,124px)}
+}
+@container(max-width:530px){
+  .world .tile.start strong{font-size:9px}
+}
+#dieStage .toss.pair{aspect-ratio:2;display:flex;align-items:center;justify-content:center}
+.turnOrder,.turnOrder span{display:flex;align-items:center;gap:3px;color:#566581;font-size:12px}
+.turnOrder span{padding:3px;background:var(--fog);border-radius:4px}
+.turnOrder .active{color:#fff;background:#15223a;box-shadow:inset 0 -3px var(--team)}
+.turnOrder .done{color:#0b7459;background:#d9f7eb}
+
+.suppliesBoard,.suppliesBoard span,.nextRace span,.drawOdds,.deckList li,.receipt{display:flex;align-items:center;gap:6px}
+.suppliesBoard{justify-content:space-between;color:#31465e;font-size:13px}
+.suppliesBoard svg{color:#0f70b0}
+.raceStop{flex:none}
+.raceStop>.row{font-size:14px}
+.raceStop .destination{background:#182439;color:white;gap:10px;border:0;padding:8px 12px;min-height:74px}
+.raceStop .destination h2{font-size:19px;line-height:1.3}
+.raceStop .destination small{color:#d2dfed;font-size:12px}
+.raceStop .destination .track{color:#ffdc55;flex:none;stroke-width:16}
+.raceStop .destination .flag{width:33px;border:1px solid #ffffff50}
+.nextRace{width:100%;justify-content:start;gap:6px;color:var(--sub);font-size:12px;padding:7px 2px 0}
+.nextRace span{margin-left:auto;color:#31465e;gap:1px}
+.nextRace .flag{width:19px;border-radius:2px}
+[data-phase=board] #panel .wallet{margin-top:-5px;padding-block:4px 8px}
+[data-phase=board] #panel .racer:first-child{margin-top:0}
+[data-phase=board] #panel .bottom{flex:none}
+[data-phase=board] #panel .roll:disabled{font-size:15px;line-height:1.35;padding-inline:24px}
+[data-phase=board] #panel .rollnote{font-size:13px}
+.drawOdds{font-size:15px;color:var(--sub);justify-content:center}
+.drawOdds .model{width:56px}
+.drawOdds b,.deckList b{color:#087856}
+.deckList{list-style:none;padding:0;margin:8px 0}
+.deckList li{justify-content:space-between;border-top:1px solid var(--line);padding:12px 0;font-size:14px}
+.deckList b{text-align:right}
+.deckList .loss b{color:#bb2735}
+.drawCard,.receipt{--outcome:#006e53;--tint:#e4fff4}
+.drawCard.loss,.receipt.loss{--outcome:#b82338;--tint:#ffedf0}
+.drawCard{width:min(330px,80%);border:3px solid white;box-shadow:0 10px 40px #07153261,0 5px 0 var(--outcome);text-align:center;color:var(--ink);border-radius:8px;background:#fff;overflow:hidden;padding-bottom:18px;animation:cardDeal .42s cubic-bezier(.18,.89,.31,1.22)}
+.drawCard>div{background:var(--outcome);color:white;padding:10px;font-size:15px}
+.drawCard .model{display:block;margin:10px auto 3px;width:min(128px,19cqh);filter:drop-shadow(0 5px 3px #231a3330)}
+.drawCard b{display:block;background:var(--tint);color:var(--outcome);font-size:18px;margin:12px 12px 0;padding:9px 4px;border-radius:5px}
+.drawCard small,.receipt small{display:block;margin-top:5px;color:#735202}
+.receipt{color:var(--outcome);background:var(--tint);padding:5px 8px;font-size:13px;border-radius:6px}
+.receipt .model{width:28px}
+@keyframes cardDeal{from{opacity:0;transform:perspective(800px) rotateY(-80deg) translateY(30px) scale(.7)}to{opacity:1;transform:none}}
+@media(min-width:961px) and (min-height:971px){
+  [data-phase=board] #panel{gap:16px}
+}
+@media(max-width:960px){
+  [data-phase=board] #notice{top:6px;bottom:auto;font-size:13px;padding:9px 14px}
+  [data-phase=board] .raceStop{order:-2}
+  [data-phase=board] #panel .rollnote{margin:0}
+  [data-phase=board] #panel .roll:disabled{font-size:12px;padding:3px}
+}
+@media(max-width:600px){
+  .turnOrder,.turnOrder span{font-size:11px}
+  .raceStop .destination{margin-top:6px;min-height:56px;padding:4px 9px}
+  .raceStop .destination .track{width:48px;height:48px}
+  .drawCard{padding-bottom:10px}
+  .drawCard h2{font-size:19px}
+  .drawCard b{font-size:15px;padding:6px}
+  .drawCard>div{font-size:13px;padding:7px}
+  .deckList li{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.drawCard{animation:none}}

@@ -1,0 +1,23 @@
+# Offline exports and local QA
+/PoleParty*.png
+/*.zip
+/*.bundle
+/qa-*.png
+/pelican-bicycle.html
+/analysis/
+/assets/tracks/*
+!/assets/tracks/ATTRIBUTION.md
+/assets/grid/gallery.png
+node_modules/
+.env*
+*.log
+*.local
+*.save
+*.sav
+*.tmp
+.DS_Store
+Thumbs.db
+/assets/drivers/
+/assets/maps/
+/assets/world-map-rpg-original.png
+/assets/grid/BOARD-ART.md

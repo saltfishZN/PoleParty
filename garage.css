@@ -1,0 +1,214 @@
+.factory{width:min(780px,96vw)}
+.factory .sheetBody{padding-top:14px}
+.shop h3{margin:0}
+.supplies,.shopLink,.project,.row.resourceStep,.partOption,.metrics,.reward,.summaryLine,.sockets,.partGrid,.specPreview{font-variant-numeric:tabular-nums}
+.supplies,.supplies span,.shopLink,.smallBtn,.project,.row.resourceStep,.testData .row{display:flex;align-items:center;gap:8px}
+.supplies{justify-content:space-evenly;padding:11px 4px;border-radius:7px;background:#152236;color:white;border-left:6px solid var(--paint)}
+.supplies svg{color:#ffd05a}
+.supplies span:nth-child(2) svg{color:#79d1ff}
+.supplies span:nth-child(3) svg{color:#4de9b7}
+.shopLink{flex:none;text-align:left;width:100%;border-radius:7px;padding:10px 12px;background:#edf5fb;color:#1b5881;font-size:14px}
+.shopLink small{margin-left:auto;color:#366a92;white-space:nowrap}
+.shopLink:hover,.smallBtn:hover,.sockets button:hover{background:#deedfa}
+.smallBtn{background:#eaf3ff;color:#165c97;border-radius:6px;padding:8px 10px;white-space:nowrap;font-size:13px}
+.smallBtn:disabled{color:#445263;background:var(--fog);opacity:1}
+.project,.partRow{padding:10px 0;border-bottom:1px solid var(--line)}
+.project>div{display:grid;flex:1;gap:4px}
+.project progress{width:100%;height:8px;accent-color:#119371}
+.workMessage{padding:9px 12px;border-left:4px solid #0c9c76;background:#e7faf2;color:#08714f;font-size:14px;margin-bottom:10px}
+.partGrid,.sockets,.metrics,.specPreview{display:grid;gap:9px;margin:12px 0}
+.partGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.partOption{border:1px solid #dae4ee;background:#fff;min-height:94px;text-align:left;justify-content:start;padding:10px;border-radius:8px}
+.partOption:not(:disabled):hover,.sockets .chosen{border-color:#4287cd;background:#f2f8ff}
+.partOption:disabled{opacity:.74}
+.partOption>div{display:grid;gap:4px}
+.partOption>svg:last-child{margin-left:auto}
+.partOption b{color:#176ba3;font-size:13px}
+.partOption strong small{color:#768394;font:14px Race}
+.partArt{width:86px;max-width:33%;background-color:#192a40;background-image:linear-gradient(#fff1 1px,transparent 1px),linear-gradient(90deg,#fff1 1px,transparent 1px);background-size:12px 12px;border-radius:6px;padding:7px 3px;fill:#bde9ff;border-bottom:3px solid var(--paint)}
+.specPreview{grid-template-columns:40% 1fr;gap:20px;align-items:center;padding:10px;background:var(--fog);border-radius:7px}
+.specPreview .partArt{width:100%;max-width:none}
+.specPreview .row{font-size:14px;line-height:1.7}
+.resourceStep{justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.resourceStep .row{gap:16px}
+.positive{color:#048366}
+.negative{color:#cc2b34}
+.seats .head{width:36px}
+.sockets{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.sockets button{display:grid;justify-items:center;gap:3px;padding:5px;border:1px solid #dce4eb;border-radius:7px;font-size:14px}
+.sockets .partArt{max-width:100%;width:72px}
+.metrics{grid-template-columns:repeat(5,minmax(0,1fr));padding:9px 0;gap:3px;background:var(--fog);border-radius:6px}
+.metrics div{text-align:center;color:var(--sub);font-size:13px}
+.metrics b,.metrics small{display:block}
+.metrics b{font-size:18px;margin:2px 0}
+.metrics small{font-size:11px}
+.reward{padding:7px 0;border-bottom:1px solid var(--line)}
+.reward strong,.reward small{display:block;margin-top:3px}
+.reward strong{color:#107859;font-size:13px}
+.reward .row{justify-content:flex-start;gap:3px}
+.reward b{margin-left:auto}
+.testData .row{padding-top:6px;font-size:13px}
+.testData .row small{font-size:12px}
+.testData .row:first-child{padding:0}
+.summaryLine{display:grid;align-items:center;grid-template-columns:7% 22% 40% 21% 10%;min-height:40px;padding:4px;font-size:14px;border-bottom:1px solid var(--line)}
+.summaryLine span{display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+.summaryLine .rubber{width:22px;height:22px;border-width:2px;font-size:12px}
+.summaryLine b:last-child{text-align:right}
+.summaryLine.th{top:-1px}
+[data-phase=result] .star .head{width:min(15vh,120px)}
+[data-phase=result] aside,[data-phase=board] aside,[data-phase=practice] aside{gap:14px}
+[data-phase=board] .wallet{margin-top:-10px}
+[data-phase=practice] aside .fp{margin:7px 0}
+[data-phase=practice] aside .modes{margin:6px 0}
+[data-phase=practice] aside .editPlan{margin-top:6px}
+@media(min-width:961px) and (max-height:825px){
+  [data-phase=board] aside,[data-phase=practice] aside,[data-phase=result] aside{gap:10px;padding:14px 16px}
+  [data-phase=board] .racer{height:76px}
+  [data-phase=board] .racer .head{max-width:76px}
+  .shopLink{padding:8px}
+  [data-phase=result] .star .head{width:76px}
+}
+@media(max-width:640px){
+  .factory .sheetBody{padding:10px}
+  .supplies,.supplies span{gap:4px;font-size:12px}
+  .shop .modes button{font-size:13px;padding:8px 1px}
+  .shop small,.specPreview .row{font-size:12px}
+  .shop .row.split{flex-wrap:wrap;gap:4px}
+  .shop h3{font-size:15px}
+  .partGrid{gap:7px}
+  .partOption{display:grid;justify-items:center;justify-content:stretch;text-align:center;padding:8px 2px;gap:5px}
+  .partOption>svg:last-child{display:none}
+  .partOption>div{gap:3px}
+  .partOption small{font-size:11px}
+  .partArt{max-width:100%;width:66px}
+  .project{gap:5px}
+  .project .partArt{width:46px}
+  .project strong{font-size:13px}
+  .project .smallBtn{padding:7px 5px;font-size:12px}
+  .specPreview{gap:8px}
+  .sockets{grid-template-columns:repeat(3,1fr)}
+  .sockets .partArt{width:48px;padding:2px}
+  .metrics div{font-size:11px}
+  .metrics small{font-size:10px}
+  .metrics b{font-size:15px}
+  .summaryLine{font-size:11px;grid-template-columns:7% 23% 36% 24% 10%}
+  .summaryLine small{font-size:10px}
+  .summaryLine .strip{display:none}
+  .summaryLine .rubber{width:18px;height:18px;font-size:10px}
+  [data-phase=practice] #stage{aspect-ratio:auto;height:300px}
+}
+.boxActions{display:flex;gap:5px;align-items:stretch}
+.boxActions button:not(.primary,.second){background:#ecf3fb;color:#165c97;border-radius:6px;padding:4px 8px;white-space:nowrap;gap:5px;font-size:13px}
+.boxActions button.scheduled{background:#d1f5e8;color:#086548}
+#orderSlider{width:100%;accent-color:var(--red);margin:15px 0 0}
+[data-phase=race] .raceActions{gap:5px}
+[data-phase=race] .raceActions button{padding:7px 4px;font-size:13px;gap:4px}
+[data-phase=race] .raceActions button.second{margin:0}
+[data-phase=race] .raceActions button.primary{box-shadow:none;background:#046c60}
+[data-phase=race] .raceActions button.primary:disabled{opacity:.52}
+[data-phase=race] .command .plan b{font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+  [data-phase=race] aside{padding:12px}
+  [data-phase=race] .bottom{order:-1}
+  [data-phase=race] .raceActions button{font-size:14px;min-height:40px}
+  [data-phase=race] #stage{height:610px}
+  [data-phase=race] .towerWrap{height:150px}
+  [data-phase=race] #tower div{min-height:24px}
+}
+.testData .row:not(:first-child){display:grid;grid-template-columns:1fr 20px 1fr 1fr;gap:4px;font-variant-numeric:tabular-nums}
+.testData small,.qualPos{text-align:right;white-space:nowrap}
+.testData .rubber{width:18px;height:18px;font-size:11px;border-width:2px}
+.qualPos small{display:block;font-size:12px}
+.reviewTabs{margin-top:0}
+.moment{display:grid;grid-template-columns:55px 1fr;border-bottom:1px solid var(--line);padding:12px 0;align-items:baseline;--accent:#137957}
+.moment>b{font-variant-numeric:tabular-nums;color:var(--accent);padding-left:8px;border-left:3px solid}
+.moment strong{display:flex;align-items:center;gap:5px}
+.moment small{display:block;line-height:1.6;margin-top:4px}
+.moment.wet{--accent:#0067bd}
+.moment.purple{--accent:#9524bf}
+.moment.alert{--accent:#ba4a0c}
+.moment .rubber{width:21px;height:21px;font-size:12px;border-width:2px}
+@media(max-width:600px){
+  .reviewTabs button{font-size:12px}
+  .moment{font-size:13px;grid-template-columns:48px 1fr}
+  .cal .link{font-size:12px;gap:1px}
+}
+@media(min-width:961px){
+  [data-phase=result] aside .bottom{position:sticky;bottom:0;background:white;padding:6px 0}
+}
+@media(prefers-reduced-motion:reduce){
+  .qual i,.workMessage,dialog[open],#notice{transition:none;animation:none}
+}
+#miniStatus{display:none}
+@media(max-width:600px){
+  .radioDock{position:relative;flex:none;height:74px;margin-top:7px}
+  #radioCast{inset:0;width:100%;font-size:12px}
+  #radioCast>.row{padding:2px 7px;font-size:11px}
+  #radioCast .call{padding:2px 7px;line-height:1.3;gap:3px}
+  #radioCast .call b{display:inline;margin-right:7px;font-size:11px}
+  #radioCast .head,#radioCast .engineer svg{display:none}
+  #radioCast[hidden]+#miniStatus{display:grid;height:100%;align-items:center;grid-template-columns:1fr 1fr;background:#1e3048;padding:5px;font-size:12px;border-radius:6px}
+  #miniStatus small{display:flex;gap:4px;color:#c6d5e7;align-items:center;font-size:11px;margin-top:6px}
+  #miniStatus .rubber{width:16px;height:16px;border-width:1px;font-size:10px}
+}
+.performance .tr{grid-template-columns:9% 27% 23% 19% 22%;font-variant-numeric:tabular-nums}
+.pitComparison,.pitData{display:grid;align-items:center;text-align:right;gap:5px;font-size:14px;font-variant-numeric:tabular-nums}
+.pitComparison{grid-template-columns:repeat(4,1fr);text-align:center;margin:12px 0}
+.pitComparison span{border-radius:6px;background:var(--fog);padding:7px 1px;color:var(--sub);font-size:12px}
+.pitComparison b{display:block;color:var(--ink);font-size:16px}
+.pitData{grid-template-columns:1.6fr repeat(4,1fr);padding:9px 7px;border-bottom:1px solid var(--line)}
+.pitData span{text-align:left}
+.pitHead{position:sticky;top:-1px;background:var(--ink);color:white}
+.pitData.here{background:#fff0c8}
+#train{color:#ffda58;margin:3px 0;text-align:center;font-size:14px;font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+  .performance .tr{font-size:11px;padding:0;grid-template-columns:10% 26% 23% 19% 22%}
+  .performance .strip{margin-right:3px;width:3px}
+  .pitData{font-size:12px;padding:8px 2px;gap:3px}
+  .pitHead{font-size:11px}
+  #train{font-size:11px}
+}
+.driverSlot{display:flex;gap:12px;align-items:center;margin-top:12px}
+.driverSlot .racer{margin:0;flex:1;min-width:0}
+.crewTools,.transferConfirm{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.crewTools .second{margin:0;font-size:14px;padding-inline:6px}
+.team .row{min-width:0}
+.team h2{overflow-wrap:anywhere}
+.team .smallBtn{flex:none}
+@media(max-width:390px),(min-width:901px) and (max-width:1450px){
+  .team h2{font-size:17px}
+  .team .row{gap:5px}
+  .team .smallBtn{font-size:12px;padding-inline:6px}
+}
+.transferConfirm{grid-template-columns:1fr 2fr}
+.marketTop{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.marketBack svg{transform:rotate(180deg)}
+.marketTop b{margin-left:auto}
+.marketRow{width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) 150px 68px 15px;align-items:center;text-align:left;gap:6px;border-bottom:1px solid var(--line);padding:9px 4px}
+button.marketRow:hover{background:var(--fog)}
+.marketRow small,.transferDuo small{display:block;margin-top:3px}
+.marketValues{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:2px}
+.marketHead{font-size:13px;color:var(--sub)}
+.marketHead>span:first-child{grid-column:1 / 3}
+.marketHead>span:last-child,.marketFee{text-align:right}
+.marketFee{color:#007965}
+.marketFee.short{color:#c12530}
+.transferDuo,.transferStats>div{display:grid;grid-template-columns:1fr 62px 1fr;text-align:center;align-items:center}
+.transferDuo svg{margin:auto;color:var(--sub)}
+.transferDuo .head{margin:0 auto 5px;width:min(120px,15vh,26vw)}
+.transferStats{margin-top:14px}
+.transferStats>div{padding:5px 0;border-bottom:1px solid var(--line)}
+.transferStats span{font-size:13px;color:var(--sub)}
+.transferPrice{padding:10px;background:#eef3f9;border-radius:6px}
+@media(max-width:600px){
+  .driverSlot{gap:6px}
+  .driverSlot .racer{gap:5px;padding-right:5px}
+  .driverSlot .racer h3{font-size:15px}
+  .driverSlot .racer em{display:none}
+  .driverSlot .smallBtn{padding:9px 6px;gap:4px}
+  .marketRow{grid-template-columns:34px minmax(0,1fr) 93px 42px 12px;font-size:13px;gap:3px;padding:8px 0}
+  .marketRow .head{width:34px}
+  .marketHead,.marketRow small{font-size:11px}
+  .marketTop,.transferPrice{font-size:13px;gap:5px}
+  .team .smallBtn{padding:7px;gap:3px}
+}
