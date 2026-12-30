@@ -212,3 +212,15 @@ button.marketRow:hover{background:var(--fog)}
   .marketTop,.transferPrice{font-size:13px;gap:5px}
   .team .smallBtn{padding:7px;gap:3px}
 }
+
+.scoutList details{border-bottom:1px solid var(--line);font-size:14px}
+.scoutList summary{cursor:pointer;display:grid;align-items:center;gap:6px;grid-template-columns:minmax(0,1fr) auto 85px 15px;padding:12px 3px}
+.scoutList summary::after{content:"+";color:var(--sub);text-align:center}
+.scoutList details[open] summary::after{content:"−"}
+.scoutList summary b{color:#096f63;text-align:right}
+.scoutList details>div{padding:12px;background:var(--fog);line-height:1.6}
+.scoutList p{margin:4px 0 0}
+@media(max-width:560px){
+  .scoutList details{font-size:12px}
+  .scoutList summary{grid-template-columns:minmax(0,1fr) auto 64px 13px}
+}

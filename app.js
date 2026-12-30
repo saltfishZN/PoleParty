@@ -120,11 +120,11 @@ function fmt(t){
 const score=fp=>fp.reduce((s,x,i)=>s+x*(i?0.25:0.5),0);
 function baseTime(id,q=false,reference=false){
   const t=teamOf(id),d=drivers[id],c=garageCircuit(),w=game.week;
-  const p=game.players.find(x=>teams[x.id]===t);
+  const p=ownerOf(factoryOf(id));
   const car=advantage(carSpec(id),c);
   const skill=q?(d.oneLap||d.skill):(d.longRun||d.skill);
   const bends=c.type==='street'?d.lowSpeedCorner:d.highSpeedCorner;
-  const plan=reference?null:w.strategies[p?.id];
+  const plan=reference?null:w.strategies[teams.indexOf(t)];
   const setup=!reference&&game.stage==='practice'&&p===player()?score(w.fp):plan?.setup??6;
   const focus=plan?.focus?.filter(v=>v===(q?'单圈':'长跑')).length||0;
   return c.baseLap + (10-skill)*.18 + (10-(bends||d.skill))*.06 - car - focus*(q?.09:.055) - setup*.083 - d.setup*.024
@@ -212,7 +212,7 @@ function settings(){
 }
 function help(){
   openSheet('方程式派对 · 游戏规则',`<h3>01　赛前掷骰</h3><p>大奖赛按右侧赛历进行。每站每队只行动一次，先手逐站轮换。两颗六面骰的总点数就是步数，经过的格子不触发事件，只抽落点的一张牌，自动结算。全部玩家行动后直接进入本站练习赛。</p><p>赞助、研发、事件、状态各有 4 张奖励和 2 张处罚，挑战格各 3 张，起点只发奖励。点击格子查看牌池。圈速与胎耗只影响本站双车，资金和研发资源保留。集齐四种普通印章额外获得 $8M 和 2 张研发卡。</p>
-  <h3>02　经营车队</h3><p>每队 $40M、3 张研发卡和 2 份风洞时数起步。棋盘和赛后都能获得资源。第 2 站起可在车库立项，掷骰越高，版本越强。项目最多花 $5M 加速一次，工期缩短一站。临近收官必须加速的项目会把加速费计入报价。比赛结束结算进度，完工后在车库分别装车。练习结束后锁定装配。<br>同类部件仅当前版本生效，库存允许双车使用。每季重置库存和项目，原型继承双车平均技术的 40%（一项新规降至 15%，每项最高 12 点），研发卡和风洞各最多额外结转 2 份。</p>
+  <h3>02　经营车队</h3><p>每队 $40M、3 张研发卡和 2 份风洞时数起步。棋盘和赛后都能获得资源。电脑与玩家使用相同牌池、三练骰、研发投入上限和赛后奖励。各队原型一项 +3、另一项 −3，研发可能附带额外特性。车库性能榜中的车队情报会显示投入与交付情况。第 2 站起可在车库立项，掷骰越高，版本越强。项目最多花 $5M 加速一次，工期缩短一站。临近收官必须加速的项目会把加速费计入报价。比赛结束结算进度，完工后在车库分别装车。练习结束后锁定装配。<br>同类部件仅当前版本生效，库存允许双车使用。每季重置库存和项目，原型继承双车平均技术的 40%（一项新规降至 15%，每项最高 12 点），研发卡和风洞各最多额外结转 2 份。</p>
   <h3>车手市场</h3><p>在棋盘或练习赛期间，可从车库的车手页签下自由车手、与电脑车队交换车手，或免费互换队内席位。签约和转会只收一次费用。其他玩家的车手受保护。排位赛开始后，阵容锁定至下一站。部件留在赛车上，换人后重新估算相应席位的配胎。个人积分跟随车手，已获车队积分保留。下一赛季沿用阵容，新建游戏恢复初始名单。</p>
   <h3>03　比赛周</h3><p>共同掷一次天气骰。各队各掷三次十面骰，调车分为 FP1 × 50% + FP2 × 25% + FP3 × 25%。三练依次揭示适配干胎、磨损和两位车手的推荐策略。FP3 与配胎页都按各自驾驶风格、装配和护胎加成估算；手动修改的方案标为自选。双车测试按当前调车和起步天气，估算均衡模式下空油新胎的基准圈速，不含随机波动。每段正赛用胎都是全新胎。正赛配胎和停站次数不影响排位赛。排位赛 Q1 / Q2 / Q3 分别计时 18 / 15 / 13 分钟，每人每节最多两次飞驰，取最佳成绩，前两轮各淘汰 6 人。</p>
   <h3>排位指挥</h3><p>每辆车独立放车，可提前排队或单车托管。多人切队会暂停公用时钟，同秒排队随机决定先后，每隔 4 秒放行一辆。倒计时归零前过线才可开始飞驰，过线后可以跑完。压哨最多快 0.18 秒，但会遇到车流或黄旗；极限圈可快约 0.4 秒，20% 概率单段失误。收车保留已有最快圈，直至本节结束前可以撤回。</p>
@@ -229,6 +229,7 @@ function render(){
   prepareBoard();
   provision();
   prepareWeekend();
+  practiceRivals();
   renderHeader();
   if(document.body.dataset.phase!==game.stage){
     panel.scrollTop=0;

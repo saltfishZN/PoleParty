@@ -200,7 +200,7 @@ function wearRate(t,mode='均衡',wet=false,flag='',id,water=wet?50:0){
   const factor=style.wear+(t==='S'?style.soft:0)+(mode==='进攻'?style.push*.5:0);
   const rate=wearBudget/(current().laps*tyres[t][2])*load*drive*factor;
   const protection=id==null?0:care(carSpec(id));
-  const test=id==null?0:game.players.find(p=>teams[p.id].crew.includes(id))?.care||0;
+  const test=id==null?0:ownerOf(factoryOf(id)).care||0;
   return (1-protection)*(1-Math.min(.24,test*.08))*rate*(flag==='SC'?.44:flag==='VSC'?.65:1);
 }
 function penalty(hp,t){

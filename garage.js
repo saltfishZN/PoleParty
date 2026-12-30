@@ -18,17 +18,43 @@ const canBuild=()=>['practice','board'].includes(game.stage);
 const canDesign=()=>canBuild()&&game.round>0&&game.round<game.order.length-1;
 const partDuration=i=>Math.ceil(components[i].time*(game.order.length===5?.4:game.order.length===10?.65:1));
 const garageCircuit=()=>current()||circuits[game.order.at(-1)];
+// Each team transfers three points between two stats. No free net points.
+// These are game balance choices, not ratings of the real teams.
+const technicalProfiles=[[2,0],[2,1],[4,2],[1,4],[0,3],[3,1],[3,0],[4,1],[2,4],[1,2],[0,1]];
+const partTraits=[
+  ['轻量化',2,3],['稳定气流',3,3],['低阻涂层',0,3],['弯中稳定',1,3],
+  ['散热强化',4,3],['极限设计',1,5,4,-3],['额外阻力',0,-2]
+];
+function baseDesign(k,dir,level,factor=1){
+  return components[k].paths[dir][1].map(v=>Math.round(v*factor*(1+.27*(level-1))));
+}
+function rollTrait(gains){
+  const roll=dice(12);
+  if(roll>partTraits.length)return '';
+  const [label,stat,bonus,trade,cost]=partTraits[roll-1];
+  gains[stat]+=bonus;
+  if(trade!=null)gains[trade]+=cost;
+  return label;
+}
+function profileText(team){
+  const [plus,minus]=technicalProfiles[team];
+  return engineeringStats[plus]+' +3 · '+engineeringStats[minus]+' −3';
+}
 function provision(){
   if(game.factories)return;
   game.factories=teams.map((_,team)=>{
     const old=game.players.find(p=>p.id===team)?.parts||range(3).map(()=>game.round*.56);
     const base=old.map(v=>Math.round(Math.sqrt(v)*9));
-    return {team,base:[...base,0,0],cards:3,tunnel:2,money:40,inventory:[],jobs:[],
+    return {team,profile:true,base:[...base,0,0],cards:3,tunnel:2,money:40,inventory:[],jobs:[],
       slots:[components.map(()=>0),components.map(()=>0)]};
   });
 }
 function spec(f,seat,change){
   const vector=f.base.slice();
+  if(f.profile){
+    const [plus,minus]=technicalProfiles[f.team];
+    vector[plus]+=3;vector[minus]-=3;
+  }
   f.slots[seat].forEach((number,k)=>{
     const part=change?.kind===k?change:f.inventory[number-1];
     if(part)part.gains.forEach((gain,j)=>vector[j]+=gain);
@@ -60,15 +86,15 @@ function design(f,k,dir,cards,tunnel){
   const factor=score<=2?-.25:score<6?.74:score<10?1:1.38;
   const quality=score<=2?'偏差':score<6?'合格':score<10?'优良':'突破';
   const duration=partDuration(k);
-  const gains=part.paths[dir][1].map(v=>Math.round(v*factor*(1+.27*(level-1))));
-  const job={code:pitCode(f,k,level),kind:k,dir,level,die,score,gains,quality,duration,left:duration-Number(rushNeeded),rushed:rushNeeded};
+  const gains=baseDesign(k,dir,level,factor),trait=rollTrait(gains);
+  const job={code:pitCode(f,k,level),kind:k,dir,level,die,score,gains,quality,trait,duration,left:duration-Number(rushNeeded),rushed:rushNeeded};
   owner.money-=cost;f.cards-=cards;f.tunnel-=tunnel;
   f.jobs.push(job);
   return job;
 }
 function deliver(f,job){
   f.jobs.splice(f.jobs.indexOf(job),1);
-  f.inventory.push({...job,no:f.inventory.length+1});
+  f.inventory.push({...job,ready:game.round+Number(game.stage==='race'),no:f.inventory.length+1});
   return f.inventory.at(-1);
 }
 function rush(f,job){
@@ -80,20 +106,60 @@ function rush(f,job){
 function equip(f,seat,part){
   f.slots[seat][part.kind]=part.no;
 }
+function partValue(v,c){
+  return advantage(v,c,c===current()&&game.week.weather===3)+care(v)*1.45+v[4]*.002;
+}
 function autoEngineer(f){
-  const c=circuits[game.order[game.round+1]];
-  if(!c)return;
-  for(const seat of [0,1]){
-    const value=v=>advantage(v,c,false)+care(v)*1.45+v[4]*.002;
-    for(const part of f.inventory){
-      if(value(spec(f,seat,part))>value(spec(f,seat)))equip(f,seat,part);
+  // Compare against both fitted cars over the first races after delivery.
+  const left=game.order.length-game.round;
+  if(canDesign()){
+    for(const job of [...f.jobs]){
+      if(!job.rushed&&job.duration>1&&f.money>=15&&(job.left===1||left<=job.left+1))rush(f,job);
+    }
+    while(f.jobs.length<2&&f.cards){
+      let best;
+      components.forEach((c,k)=>{
+        const {level,cost,rushNeeded}=nextDesign(f,k);
+        const eta=game.round+partDuration(k)-Number(rushNeeded);
+        if(f.money<cost||eta>=game.order.length||f.jobs.some(j=>j.kind===k))return;
+        c.paths.forEach((_,dir)=>{
+          const part={kind:k,gains:baseDesign(k,dir,level)};
+          let value=0;
+          for(const seat of [0,1]){
+            const before=spec(f,seat),after=spec(f,seat,part);
+            for(const id of game.order.slice(eta,eta+4)){
+              const track=circuits[id];
+              value+=partValue(after,track)-partValue(before,track);
+            }
+            // Favour improvements that also address the car's weakest area.
+            const weak=before.indexOf(Math.min(...before));
+            value+=.012*(after[weak]-before[weak]);
+          }
+          value/=cost;
+          if(value>0&&(!best||value>best.value))best={k,dir,value};
+        });
+      });
+      if(!best)break;
+      const cards=Math.min(f.cards,(f.jobs.length||f.cards>=4)?3:2);
+      if(!design(f,best.k,best.dir,cards,Math.min(f.tunnel,4-cards)))break;
     }
   }
-  const available=components.map((_,i)=>i).filter(i=>!f.jobs.some(j=>j.kind===i)&&
-    f.money>=nextDesign(f,i).cost&&partDuration(i)<game.order.length-game.round-1);
-  if(available.length&&f.cards){
-    const k=available[dice(available.length)-1];
-    design(f,k,dice(2)-1,Math.min(f.cards,2),Math.min(1,f.tunnel));
+  for(const seat of [0,1]){
+    for(const part of [...f.inventory,...components.map((_,kind)=>({kind,no:0,gains:zeroStats()}))]){
+      if(partValue(spec(f,seat,part),current())>partValue(spec(f,seat),current()))equip(f,seat,part);
+    }
+  }
+}
+function practiceRivals(){
+  const w=game.week;
+  if(game.stage!=='practice'||!w?.report||w.rivalsReady)return;
+  w.rivalsReady=true;
+  for(const f of game.factories){
+    if(ownerOf(f)!==f)continue;
+    autoEngineer(f);
+    const fp=[dice(10),dice(10),dice(10)];
+    const focus=fp.map(()=>dice(10)<=(current().type==='street'?6:3)?'单圈':'长跑');
+    w.strategies[f.team]={fp,focus,setup:score(fp),tyres:teams[f.team].crew.map(forecastPlan)};
   }
 }
 function completeRound(r){
@@ -112,7 +178,7 @@ function completeRound(r){
     if(human){
       if(done.length)f.newParts=true;
       log(t.cn+' · '+reward+' · 研发卡 +'+bonus+' · 风洞 +'+hours+(done.length?' · 交付 '+done.join('、'):''));
-    }else autoEngineer(f);
+    }else{f.boost=0;f.care=0;f.qualify=0}
   }
   game.reports??=[];
   game.reports[game.round]={fastest:r.fastest,cases:r.cases,duels:r.duels,laps:current().laps,weather:game.week.report,
@@ -129,7 +195,12 @@ function rollover(){
   game.rule=rule;
   for(const f of game.factories){
     const old=previous.factories[f.team],a=spec(old,0),b=spec(old,1);
-    f.base=a.map((v,j)=>Math.max(-3,Math.min(12,Math.round((v+b[j])*(j===rule?.075:.2)))));
+    // The permanent profile is applied once by spec, not inherited twice.
+    const [plus,minus]=technicalProfiles[f.team];
+    f.base=a.map((v,j)=>{
+      const offset=old.profile?(j===plus?3:j===minus?-3:0):0;
+      return Math.max(-3,Math.min(12,Math.round((v+b[j]-2*offset)*(j===rule?.075:.2))));
+    });
     f.cards+=Math.min(2,old.cards);f.tunnel+=Math.min(2,old.tunnel);
   }
   log('新规 · '+engineeringStats[rule]+' 继承 15%，其余技术继承 40%。旧部件停用。');
@@ -189,8 +260,26 @@ function performanceRows(metric){
   });
   return rows;
 }
+function scouting(){
+  const round=game.round;
+  return `<div class="scoutList">${game.factories.map(f=>{
+    const p=ownerOf(f),t=teams[f.team],card=p.boardCard,plan=game.week?.strategies[f.team];
+    const jobs=f.jobs.map(j=>components[j.kind].name+' V'+j.level+' · 余 '+j.left+' 站');
+    const recent=f.inventory.slice(-2).reverse().map(j=>`${j.code} · ${j.quality}${j.trait?' · '+j.trait:''}`);
+    const changes=f.inventory.filter(j=>j.ready===round);
+    return `<details ${f===workshop()?'open':''}>
+      <summary><span>${strip(t)}${t.cn}</span><small>${changes.length?'新交付 '+changes.length+' 件':'已交付 '+f.inventory.length+' 件'}</small><b>${jobs.length?jobs.length+' 项研发':'空闲'}</b></summary>
+      <div><strong>${f.profile?profileText(f.team):'标准原型'}</strong> · $${p.money}M · 研发卡 ${f.cards} · 风洞 ${f.tunnel}
+      ${card?.round===round?`<p>棋盘 · ${card.rolls?.join(' + ')||''} ${card.name} · ${card.text} ${card.bonus||''}</p>`:''}
+      ${plan?.setup!=null?`<p>调车 ${plan.setup}/10 · 单圈 ${plan.focus?.filter(v=>v==='单圈').length||0} 次 · 长跑 ${plan.focus?.filter(v=>v==='长跑').length||0} 次</p>`:''}
+      ${jobs.length?`<p>研发中 · ${jobs.join(' / ')}</p>`:''}
+      ${recent.length?`<p>最近交付 · ${recent.join(' / ')}</p>`:''}
+      ${t.crew.map((id,i)=>`<p>${drivers[id].cn} · ${f.slots[i].filter(Boolean).length} 件升级 · ${setupDelta(id)}</p>`).join('')}</div>
+    </details>`;
+  }).join('')}</div>`;
+}
 function developmentTable(metric='pace'){
-  const labels={pace:'本站配速',speed:'纯赛车',tyre:'护胎'};
+  const labels={pace:'本站配速',speed:'纯赛车',tyre:'护胎',intel:'车队情报'};
   const rows=performanceRows(metric);
   const counts=new Set(rows.map(r=>r.score)).size;
   const overview=metric==='pace'?'双车平均基准圈速，含车手、已装部件和本站配速卡，统一调校及胎况。':
@@ -198,12 +287,12 @@ function developmentTable(metric='pace'){
   const heading=metric==='pace'?['车队','平均圈速','差距','装车增益']:['车队','圈速增益','节省胎耗','已交付'];
   return `<div class="row split"><h3>${garageCircuit().name} · 车队性能</h3>${flag(garageCircuit())}</div>
     <div class="modes">${Object.entries(labels).map(([k,title])=>btn('performance:'+k,title,metric===k?'chosen':'')).join('')}</div>
-    <small>${overview}${counts===1?' 当前所有车队并列。':''}</small>
+    ${metric==='intel'?scouting():`<small>${overview}${counts===1?' 当前所有车队并列。':''}</small>
     <div class="performance">${ranking(rows,heading,x=>{
       const name=strip(x.team)+x.team.cn,delta=valueLabel(x.speed/1000,3,'s');
       return metric==='pace'?[name,fmt(x.pace/1000),x.pace===rows[0].pace?'—':'+'+((x.pace-rows[0].pace)/1000).toFixed(3),delta]:
         [name,delta,valueLabel(x.tyre/10,1,'%'),x.n];
-    })}</div>`;
+    })}</div>`}`;
 }
 let partKind=0,partSeat=0,proposal=null;
 function garage(tab,notice='',reset=false,metric='pace'){
@@ -306,7 +395,7 @@ function designPanel(f){
     game.round===game.order.length-1?'收官站不再立项，可加速交付或装配已有部件。':'';
   const jobs=f.jobs.map((j,i)=>`<div class="project">
     ${diagram(j.kind)}<div><strong>${components[j.kind].name} · ${j.code}</strong>
-    <small>${j.quality} · ${components[j.kind].paths[j.dir][0]} · 还需 ${j.left} 站</small>
+    <small>${j.quality}${j.trait?' · '+j.trait:''} · ${components[j.kind].paths[j.dir][0]} · 还需 ${j.left} 站</small>
     <progress max="${j.duration}" value="${j.duration-j.left}"></progress></div>
     ${btn('rush:'+i,j.rushed?'已加速':j.duration===1?'快速项目':'−1 站 · $5M','smallBtn',!canBuild()||player().money<5||j.rushed||j.duration===1)}</div>`).join('');
   const list=components.map((c,k)=>{
@@ -318,7 +407,7 @@ function designPanel(f){
   }).join('');
   return `<div class="row split"><h3>研发工位 · ${f.jobs.length}/2</h3><small>第 ${Math.min(game.round+1,game.order.length)} / ${game.order.length} 站</small></div>
     ${jobs}${locked?`<p>${locked}</p>`:''}<div class="partGrid">${list}</div>
-    <small>每站结算一次进度，交付后可为两台车分别装配。车队榜后四名额外获得 1 份风洞时数。</small>`;
+    <small>${f.profile?profileText(f.team)+'。 ':''}每站结算一次进度，交付后可为两台车分别装配。车队榜后四名额外获得 1 份风洞时数。</small>`;
 }
 function projectPanel(){
   const f=workshop(),{k,dir,cards,tunnel}=proposal,c=components[k],{level,cost}=nextDesign(f,k);
@@ -331,7 +420,7 @@ function projectPanel(){
     <div class="specPreview">${diagram(k)}<div>${c.paths[dir][1].map((v,i)=>`<div class="row split">${engineeringStats[i]}${valueLabel(Math.round(v*(1+.27*(level-1))))}</div>`).join('')}</div></div>
     ${step('cards','研发卡 · 剩余 '+f.cards,cards,1,Math.min(3,f.cards))}
     ${step('tunnel','风洞 · 剩余 '+f.tunnel,tunnel,0,Math.min(2,f.tunnel))}
-    <p>D10 + ${mod}　≤2 偏差　3–5 合格　6–9 优良　≥10 突破<br>上方为优良版本参数。${eta>game.order.length?'已含 $5M 加速费，收官站可用。':'预计第 '+eta+' 站可用。'}</p>
+    <p>D10 + ${mod}　≤2 偏差　3–5 合格　6–9 优良　≥10 突破<br>上方为优良版基础值，另有随机特性。${eta>game.order.length?'已含 $5M 加速费，收官站可用。':'预计第 '+eta+' 站可用。'}</p>
     ${btn('commit',icon('Dices',20)+' 掷骰立项 · $'+cost+'M','primary',player().money<cost||f.cards<cards||f.tunnel<tunnel)}
     </div>`);
 }
@@ -350,7 +439,7 @@ function fitPanel(f){
       const installed=item.no===slot[partKind],next=spec(f,partSeat,item);
       const diff=advantage(next)-advantage(currentSpec);
       return `<div class="partRow">
-        <div class="row split"><strong>${item.code}</strong><small>${item.no?components[item.kind].paths[item.dir][0]+' · '+item.quality:'基准版本'}</small></div>
+        <div class="row split"><strong>${item.code}</strong><small>${item.no?components[item.kind].paths[item.dir][0]+' · '+item.quality+(item.trait?' · '+item.trait:''):'基准版本'}</small></div>
         <div class="metrics">${item.gains.map((v,i)=>`<div>${engineeringStats[i]}${valueLabel(v)}${!installed&&old[i]!==v?`<small>较现件 ${signed(v-old[i])}</small>`:''}</div>`).join('')}</div>
         <div class="row split"><small>${installed?'当前版本':'圈速 '+signed(-diff,3)+'s · 胎耗 '+signed((care(currentSpec)-care(next))*100,1)+'%'}</small>
         ${btn('equip:'+item.no,installed?icon('Check',15)+' 已装配':'装至 '+(partSeat+1)+' 号车','smallBtn',installed||!canBuild())}</div>
@@ -376,7 +465,7 @@ function workshopAction(action,v,m){
       proposal=null;
       const job=design(f,k,dir,cards,tunnel);
       if(!job)return garage('design','资源不足或工位已满');
-      const outcome=`${job.code} · D10 掷出 ${job.die} + ${job.score-job.die} = ${job.score} · ${job.quality}`;
+      const outcome=`${job.code} · D10 掷出 ${job.die} + ${job.score-job.die} = ${job.score} · ${job.quality}${job.trait?' · '+job.trait:''}`;
       log(teams[f.team].cn+' '+outcome);render();garage('design',outcome);
       $('.workMessage').animate([{transform:'translateY(-8px)',opacity:0},{transform:'none',opacity:1}],{duration:250});
       return;

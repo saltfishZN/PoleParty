@@ -67,8 +67,8 @@ function prizeText(prize){
     return (type==='boost'?'每圈':'排位')+(n>0?'快 ':'慢 ')+(Math.abs(n)*(type==='boost'?.3:.25)).toFixed(2)+'s';
   }).join(' · ');
 }
-function applyPrize(prize){
-  const p=player(),f=workshop(),applied={};
+function applyPrize(prize,f=workshop()){
+  const p=ownerOf(f),applied={};
   for(const [key,n] of Object.entries(prize)){
     const target=key==='cards'||key==='tunnel'?f:p;
     const stock=target[key]||0;
@@ -78,7 +78,7 @@ function applyPrize(prize){
     applied[key]=amount;
   }
   // A team without any of the forfeited resource takes a small grid setback instead.
-  if(!Object.keys(applied).length)return applyPrize({qualify:-1});
+  if(!Object.keys(applied).length)return applyPrize({qualify:-1},f);
   return prizeText(applied);
 }
 function activeBenefits(p){
@@ -89,9 +89,9 @@ function activeBenefits(p){
   for(const k of ['boost','qualify','care'])if(p[k])legacy[k]=p[k];
   return Object.keys(legacy).length?`<div class="receipt">本站双车 · ${prizeText(legacy)}</div>`:'';
 }
-function planDraw(rolls){
+function planDraw(rolls,pos=game.pos){
   const steps=rolls.reduce((a,b)=>a+b,0);
-  const target=(game.pos+steps)%board.length;
+  const target=(pos+steps)%board.length;
   const cards=decks[board[target]].cards;
   return {rolls,steps,target,card:dice(cards.length)-1};
 }
@@ -119,6 +119,12 @@ function completeAction(){
     game.turn=game.boardLead;
     game.stage='practice';
     game.week={weather:0,fp:[],q:0,grid:[],strategies:{},owner:game.turn};
+    for(const f of game.factories){
+      if(ownerOf(f)!==f)continue;
+      const draw=planDraw([dice(6),dice(6)],f.pos??0);
+      f.pos=draw.target;
+      settleCard(draw,f);
+    }
     log(`整备完成 · ${current().name} 开始`);
   }else{
     game.turn=(game.turn+1)%game.players.length;
@@ -136,14 +142,14 @@ function stampBoard(p){
   const stamps=p.stamps||[];
   return btn('passport',`<strong>围场集章</strong>${stampKinds.map(k=>`<span class="${stamps.includes(k)?'inked':''}">${tokenArt(k)}</span>`).join('')}<b>${stamps.length}/4</b>${icon('ChevronRight',15)}`,'passport');
 }
-function stamp(kind){
-  const p=player(),stamps=p.stamps??=[];
+function stamp(kind,f=workshop()){
+  const p=ownerOf(f),stamps=p.stamps??=[];
   if(!stampKinds.includes(kind)||stamps.includes(kind))return '';
   stamps.push(kind);
   if(stamps.length<4)return '';
   p.stamps=[];
   p.sets=(p.sets||0)+1;
-  return '集齐四章 · '+applyPrize({money:8,cards:2});
+  return '集齐四章 · '+applyPrize({money:8,cards:2},f);
 }
 function passport(){
   const p=player();
@@ -153,12 +159,16 @@ function passport(){
   }).join('')}</div><p>落在这四种格子时自动盖章。每集齐四种，额外获得 $8M 和 2 张研发卡。每位玩家独立收集，赛季结束清零。</p>`);
 }
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function settleCard({target,card,rolls},f){
+  const kind=board[target],p=ownerOf(f);
+  const [name,prize]=decks[kind].cards[card];
+  const text=applyPrize(prize,f),bonus=stamp(kind,f);
+  return p.boardCard={round:game.round,kind,name,rolls,bad:isPenalty(prize),text,bonus};
+}
 function settleDraw(){
-  const {target,card,rolls,steps}=game.draw;
-  const kind=board[target],deck=decks[kind],p=player();
-  const [name,prize]=deck.cards[card];
-  const text=applyPrize(prize),bonus=stamp(kind);
-  p.boardCard={round:game.round,kind,name,bad:isPenalty(prize),text,bonus};
+  const {target,rolls,steps}=game.draw;
+  const {name,kind,text,bonus}=settleCard(game.draw,workshop());
+  const deck=decks[kind],p=player();
   const distance=steps?rolls.join(' + ')+' 点':'继续结算';
   log(`第 ${game.round+1} 站 · P${game.turn+1} ${teams[p.id].cn} · ${distance} · ${deck.name} / ${name} · ${text}${bonus?' · '+bonus:''}`);
   game.pos=target;

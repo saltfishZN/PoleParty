@@ -105,6 +105,11 @@ async function verify(browser){
         check(game.stage==='practice'&&game.week.owner===i%count&&game.players.every(p=>p.boardCard.round===i),'draws');
         game.week.weather=1+(i%3);
         render();
+        const rivals=game.factories.filter(f=>ownerOf(f)===f);
+        check(rivals.every(f=>f.boardCard.round===i&&game.week.strategies[f.team].fp.length===3),'AI board and practice');
+        const snapshot=JSON.stringify(rivals);
+        practiceRivals();
+        check(JSON.stringify(rivals)===snapshot,'no duplicate AI actions');
         for(let j=0;j<count;j++){
           const f=workshop();
           if(i===1){
@@ -436,7 +441,9 @@ async function verify(browser){
     Math.random=random;game.round=1;
     const pace=performanceRows('pace');
     check(pace[0].pace<pace.at(-1).pace&&pace.every((x,i)=>!i||x.pace>=pace[i-1].pace),'pace sort');
-    check(performanceRows('speed').every(x=>x.placeRank===1),'prototype tie');
+    check(game.factories.every(f=>spec(f,0).reduce((sum,v)=>sum+v,0)===0),'balanced prototype');
+    for(const f of game.factories)f.profile=false;
+    check(performanceRows('speed').every(x=>x.placeRank===1),'identical prototype tie');
     game.factories[10].base=[25,25,25,0,0];
     game.factories[5].base[3]=10;
     check(performanceRows('speed')[0].team===teams[10]&&performanceRows('tyre')[0].team===teams[5],'spec sort');
@@ -553,6 +560,13 @@ async function verify(browser){
   });
   console.log('24 qualifying pairs, rankings, SC and wet forecasts:',results);
   await p.emulateMedia({reducedMotion:'no-preference'});
+  await p.evaluate(()=>{
+    if(circuits.some(c=>!routeOrigins[c.place]))throw Error('Missing circuit alignment');
+    const c=circuits.find(c=>c.place==='Shanghai'),v=makeVenue(c);
+    const line=v.point(0),approach=v.point(.06),exit=v.point(.13);
+    if(approach.y>=line.y||exit.x<=approach.x||Math.sin(v.bearing(.12)-v.bearing(.06))<=0)throw Error('Shanghai T1 direction');
+    if(v.point(1).x!==line.x||Math.abs(5451*lapDistance(c,2/3)-2999)>.001)throw Error('Shanghai sectors');
+  });
   // Legacy scores predate independent constructor records.
   await p.evaluate(()=>{
     game=season([4,6],5);
